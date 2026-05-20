@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>
+    Traffic AI Smart Monitoring
+</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI,sans-serif;
+}
+
+body{
+    background:#07111f;
+    color:white;
+    overflow:hidden;
+}
+
+/* HEADER */
+
+.header{
+    height:70px;
+    background:#0b1727;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:30px;
+    font-weight:bold;
+    color:#38bdf8;
+    border-bottom:2px solid #1e293b;
+}
+
+/* MAIN */
+
+.main{
+    display:flex;
+    height:calc(100vh - 70px);
+}
+
+/* SIDEBAR */
+
+.sidebar{
+    width:240px;
+    background:#0b1727;
+    padding:20px;
+    border-right:2px solid #1e293b;
+}
+
+.menu{
+    background:#111c2d;
+    padding:16px;
+    border-radius:14px;
+    margin-bottom:18px;
+    cursor:pointer;
+    transition:0.3s;
+    font-size:17px;
+    font-weight:600;
+}
+
+.menu:hover{
+    background:#1f314d;
+}
+
+/* CONTENT */
+
+.content{
+    flex:1;
+    padding:20px;
+}
+
+/* MONITOR LAYOUT */
+
+.monitor-layout{
+    display:flex;
+    gap:20px;
+    align-items:flex-start;
+}
+
+/* CAMERA */
+
+.camera-box{
+    flex:1;
+    background:#0b1727;
+    border-radius:20px;
+    padding:15px;
+    box-shadow:0 0 15px rgba(0,0,0,0.3);
+}
+
+.camera-title{
+    font-size:24px;
+    font-weight:bold;
+    color:#38bdf8;
+    margin-bottom:15px;
+}
+
+.camera{
+    width:100%;
+    height:360px;
+    object-fit:cover;
+    border-radius:16px;
+    border:3px solid #0ea5e9;
+}
+
+/* RIGHT PANEL */
+
+.side-panel{
+    width:320px;
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+}
+
+/* CARDS */
+
+.card{
+    background:#0b1727;
+    border-radius:20px;
+    padding:35px 20px;
+    text-align:center;
+    border:1px solid #1e293b;
+    box-shadow:0 0 15px rgba(0,0,0,0.3);
+}
+
+.card-title{
+    font-size:18px;
+    color:#94a3b8;
+    margin-bottom:15px;
+}
+
+.value{
+    font-size:32px;
+    font-weight:bold;
+}
+
+.safe{
+    color:#22c55e;
+}
+
+.medium{
+    color:#facc15;
+}
+
+.high{
+    color:#ef4444;
+}
+
+/* ALERT POPUP */
+
+#emergencyBox{
+    position:fixed;
+    top:20px;
+    right:20px;
+    background:#ef4444;
+    padding:16px 28px;
+    border-radius:14px;
+    font-size:20px;
+    font-weight:bold;
+    display:none;
+    animation:blink 1s infinite;
+    z-index:999;
+    box-shadow:0 0 20px red;
+}
+
+@keyframes blink{
+
+    50%{
+        opacity:0.5;
+    }
+}
+
+/* VIDEO POPUP */
+
+.popup{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.85);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:1000;
+}
+
+.popup video{
+    width:75%;
+    border-radius:18px;
+}
+
+.close{
+    position:absolute;
+    top:20px;
+    right:20px;
+    background:red;
+    color:white;
+    border:none;
+    padding:12px 18px;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+/* HISTORY */
+
+.history-title{
+    margin-bottom:15px;
+    color:#38bdf8;
+}
+
+.history-item{
+    background:#111c2d;
+    padding:15px;
+    border-radius:14px;
+    margin-top:12px;
+    cursor:pointer;
+}
+
+.history-item:hover{
+    background:#1f314d;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<div class="header">
+    🚦 AI Traffic Accident Risk Prediction & Monitoring System
+</div>
+
+<!-- EMERGENCY ALERT -->
+
+<div id="emergencyBox">
+    🚨 ACCIDENT DETECTED
+</div>
+
+<!-- MAIN -->
+
+<div class="main">
+
+    <!-- SIDEBAR -->
+
+    <div class="sidebar">
+
+        <div class="menu"
+             onclick="showLive()">
+
+            🟢 Live Monitoring
+
+        </div>
+
+        <div class="menu"
+             onclick="showHistory()">
+
+            🚨 Accident History
+
+        </div>
+
+        <div id="historySection"
+             style="display:none;">
+
+            <h3 class="history-title">
+                Accident Records
+            </h3>
+
+            <div id="historyContainer">
+                No Accident Data
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- CONTENT -->
+
+    <div class="content">
+
+        <div class="monitor-layout">
+
+            <!-- CAMERA -->
+
+            <div class="camera-box">
+
+                <div class="camera-title">
+                    🎥 Live Camera Feed
+                </div>
+
+                <img class="camera"
+                     src="http://127.0.0.1:5000/video">
+
+            </div>
+
+            <!-- SIDE PANEL -->
+
+            <div class="side-panel">
+
+                <div class="card">
+
+                    <div class="card-title">
+                        🚗 Vehicles
+                    </div>
+
+                    <div id="vehicles"
+                         class="value safe">
+
+                        0
+
+                    </div>
+
+                </div>
+
+                <div class="card">
+
+                    <div class="card-title">
+                        ⚠ Traffic Status
+                    </div>
+
+                    <div id="status"
+                         class="value medium">
+
+                        NORMAL
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- VIDEO POPUP -->
+
+<div class="popup"
+     id="videoPopup">
+
+    <button class="close"
+            onclick="closePopup()">
+
+        ✖ Close
+
+    </button>
+
+    <video id="popupVideo"
+           controls
+           autoplay>
+    </video>
+
+</div>
+
+<!-- AUDIO -->
+
+<audio id="alarmSound">
+
+    <source src="alarm.mp3"
+            type="audio/mpeg">
+
+</audio>
+
+<script>
+
+const alarm =
+    document.getElementById(
+        "alarmSound"
+    );
+
+let alarmPlayed = false;
+
+function showHistory(){
+
+    document.getElementById(
+        "historySection"
+    ).style.display = "block";
+}
+
+function showLive(){
+
+    document.getElementById(
+        "historySection"
+    ).style.display = "none";
+}
+
+function openVideo(url){
+
+    const popup =
+        document.getElementById(
+            "videoPopup"
+        );
+
+    const video =
+        document.getElementById(
+            "popupVideo"
+        );
+
+    popup.style.display = "flex";
+
+    video.src = url;
+
+    video.play();
+}
+
+function closePopup(){
+
+    const popup =
+        document.getElementById(
+            "videoPopup"
+        );
+
+    const video =
+        document.getElementById(
+            "popupVideo"
+        );
+
+    popup.style.display = "none";
+
+    video.pause();
+
+    video.src = "";
+}
+function playAlarm() {
+    let cycles = 0;
+
+    function runCycle() {
+        if (cycles >= 3) return; // 3 times loop (2 sec each)
+
+        alarm.currentTime = 0;
+        alarm.play().catch(() => {});
+
+        setTimeout(() => {
+            alarm.pause();
+
+            setTimeout(() => {
+                cycles++;
+                runCycle();
+            }, 1000); // 1 sec pause
+
+        }, 2000); // 2 sec play
+    }
+
+    runCycle();
+}
+
+
+
+       
+
+async function getLiveData(){
+
+    try{
+
+        const res =
+            await fetch(
+                "http://127.0.0.1:5000/predict"
+            );
+
+        const data =
+            await res.json();
+
+        document.getElementById(
+            "vehicles"
+        ).innerText =
+            data.vehicles;
+
+        const status =
+            document.getElementById(
+                "status"
+            );
+
+        status.innerText =
+            data.status;
+
+        status.className =
+            "value";
+
+        if(
+            data.status.includes("SAFE")
+        ){
+
+            status.classList.add(
+                "safe"
+            );
+        }
+
+        else if(
+            data.status.includes("MEDIUM")
+        ){
+
+            status.classList.add(
+                "medium"
+            );
+        }
+
+        else{
+
+            status.classList.add(
+                "high"
+            );
+        }
+
+        const emergency =
+            document.getElementById(
+                "emergencyBox"
+            );
+
+        if(
+            data.status.includes(
+                "ACCIDENT"
+            )
+        ){
+
+            emergency.style.display =
+                "block";
+
+            if(!alarmPlayed){
+
+                alarmPlayed = true;
+
+                playAlarm();
+            }
+
+        }
+
+        else{
+
+            emergency.style.display =
+                "none";
+
+            alarmPlayed = false;
+        }
+
+    }
+
+    catch(error){
+
+        console.log(error);
+    }
+}
+
+async function loadHistory(){
+
+    try{
+
+        const res =
+            await fetch(
+                "http://127.0.0.1:5000/accidents"
+            );
+
+        const data =
+            await res.json();
+
+        const box =
+            document.getElementById(
+                "historyContainer"
+            );
+
+        if(data.length === 0){
+
+            box.innerHTML =
+                "No Accident Data";
+
+            return;
+        }
+
+        box.innerHTML = "";
+
+        data.forEach(item => {
+
+            box.innerHTML += `
+
+                <div class="history-item"
+                     onclick="openVideo('${item.video}')">
+
+                    🚨 Accident Detected
+                    <br><br>
+
+                    ${item.time}
+
+                </div>
+
+            `;
+        });
+
+    }
+
+    catch(error){
+
+        console.log(error);
+    }
+}
+
+getLiveData();
+
+loadHistory();
+
+setInterval(
+    getLiveData,
+    1000
+);
+
+setInterval(
+    loadHistory,
+    5000
+);
+
+</script>
+
+</body>
+
+</html>

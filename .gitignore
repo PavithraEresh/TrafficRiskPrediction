@@ -1,0 +1,12 @@
+venv/
+__pycache__/
+*.pyc
+node_modules/
+*.pt
+*.pth
+*.h5
+*.mp4
+*.avi
+*.jpg
+*.png
+accident_records/
